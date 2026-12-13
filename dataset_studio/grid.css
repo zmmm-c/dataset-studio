@@ -1,0 +1,14 @@
+#grid .node { cursor:grab; outline:none; }
+#grid .node-hit { fill:transparent; stroke:none; }
+#grid .node-dot { fill:#fff; stroke:#167b68; stroke-width:2; vector-effect:non-scaling-stroke; pointer-events:none; }
+#grid .node.interior .node-dot { fill:#fff3d8; stroke:#ad7327; }
+#grid .node:hover .node-dot, #grid .node:focus .node-dot { fill:#b8f3da; stroke:#113e32; stroke-width:3; }
+#grid.dragging, #grid.dragging .node { cursor:grabbing; }
+.node-legend { display:flex; flex-wrap:wrap; gap:14px; margin:10px 0; font-size:11px; color:var(--muted); }
+.node-legend i { display:inline-block; width:9px; height:9px; border:2px solid #167b68; border-radius:50%; background:#fff; margin-right:5px; }
+.node-legend i.inner { border-color:#ad7327; background:#fff3d8; }
+.grid-feedback { margin:8px 0 12px; min-height:18px; font-size:11px; color:#587b69; }
+.grid-feedback.invalid { color:#a36521; }
+.calibration-actions { flex-wrap:wrap; }
+#undoGrid { margin-right:auto; }
+.load-errors { max-height:220px; overflow:auto; overflow-wrap:anywhere; font-size:12px; }

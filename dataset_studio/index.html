@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dataset Studio · 轨迹筛选工作台</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/grid.css"></head>
+<body>
+<aside class="sidebar">
+ <div class="brand"><span class="logo">▦</span><div>Dataset Studio<small>LEROBOT · LOCAL WORKSPACE</small></div></div>
+ <div class="side-label">数据集 <span id="datasetCount">—</span></div>
+ <div id="datasets" class="dataset-list"></div>
+ <button id="loadBtn" class="add-button">＋ 加载本地数据集</button>
+ <details class="other-data"><summary>其它版本与数据集 <span id="otherCount"></span></summary><div id="others"></div></details>
+ <div class="side-bottom"><span class="status-dot"></span> 本地运行 · 自动保存<p>首帧定位 → 九区标注 → 均衡抽样</p><button id="backupBtn" class="text-button">↓ 下载标注备份</button></div>
+</aside>
+<main>
+ <header><div class="breadcrumb">数据工作空间 <span>/</span> 空间均衡筛选</div><span class="local-pill">● LOCAL ONLY</span></header>
+ <section class="heading"><div><div class="eyebrow">CURATE WITH COVERAGE</div><h1>让每个位置，都有好示范。</h1><p>按物块初始中心位置分类，每个区域随机保留最多 10 条完整轨迹。</p></div><button id="exportBtn" class="primary">生成数据集 <span>↗</span></button></section>
+ <section class="metrics"><div><span>当前数据集</span><strong id="taskTitle">正在加载…</strong><small id="sourceName">—</small></div><div><span>已确认分类</span><strong><b id="classified">0</b><em id="total"> / 0</em></strong><small id="remaining">尚未开始</small></div><div><span>可抽取轨迹</span><strong><b id="eligible">0</b><em> / 90</em></strong><small>每区上限 10 条，不跨区补足</small></div><div><span>达到目标的区域</span><strong><b id="fullRegions">0</b><em> / 9</em></strong><small id="saveStatus">所有操作在本机保存</small></div></section>
+ <div id="notice" class="notice" hidden></div>
+ <section class="workspace">
+  <div class="viewer-panel panel">
+   <div class="panel-top"><div><span class="eyebrow">EPISODE VIEWER</span><h2>初始位置预览 <span id="episodeTitle">—</span></h2></div><button id="calibrateBtn" class="secondary">校准九宫格</button></div>
+   <div class="viewer-toolbar"><label>视角 <select id="cameraSelect" aria-label="预览相机"></select></label><span class="frame-badge">首帧 · t = 0</span><label class="toggle"><input id="showGrid" type="checkbox" checked> 显示网格</label></div>
+   <div class="stage-wrap"><div id="stage"><img id="frame" alt="当前轨迹俯视首帧"><svg id="grid" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-label="九宫格区域，点击区域归类"></svg><div id="imageMessage">请选择数据集</div></div></div>
+   <div id="calibration" hidden><div class="calibration-title"><b>拖动 16 个交点，分别调整九个区域的大小</b><span>相邻区域共享边界，拖动时实时更新。选中节点后可用方向键微调，Shift + 方向键加大步长。</span></div><div class="node-legend"><span><i></i>四角与边界节点 · 12 个</span><span><i class="inner"></i>内部交点 · 4 个</span></div><p id="gridFeedback" class="grid-feedback" aria-live="polite">拖动后点击保存；取消可恢复上次保存的网格。</p><div id="regionNames" class="name-inputs"></div><div class="calibration-actions"><button id="undoGrid" class="secondary" disabled>↶ 撤销调整</button><button id="resetGrid" class="secondary">按四角重新等分</button><button id="cancelGrid" class="secondary">取消</button><button id="saveGrid" class="primary">保存网格与名称</button></div></div>
+   <div class="assignment"><span id="currentLabel" class="label-tag">未分类</span><span>点击图中区域，或按键盘 <kbd>1</kbd>–<kbd>9</kbd> 归类</span><label class="toggle"><input id="autoNext" type="checkbox" checked> 自动下一条</label></div>
+   <div class="navigation"><div><button id="prevBtn" class="secondary" aria-label="上一条">← 上一条</button><button id="nextBtn" class="secondary">下一条 →</button></div><div class="nav-center"><input id="jumpInput" type="number" min="0" aria-label="跳转到原始轨迹编号"><button id="jumpBtn" class="text-button">跳转</button><span id="episodePosition"></span></div><div><button id="undoBtn" class="text-button">↶ 撤销</button><button id="clearBtn" class="text-button">清除</button><button id="excludeBtn" class="text-button">暂不纳入</button></div></div>
+  </div>
+  <aside class="regions panel"><div class="panel-top"><div><span class="eyebrow">SPATIAL BALANCE</span><h2>九区分布</h2></div><span class="target">目标 10 / 区</span></div><div class="region-help">数字键按画面从左到右、从上到下排列。<br>点选区域完成当前轨迹归类。</div><div id="regionCards" class="region-cards"></div><div class="region-legend"><span><i class="dot teal"></i> 达到目标</span><span><i class="dot amber"></i> 待补充</span></div><div class="coverage"><div><span>均衡采样覆盖</span><b id="coverageText">0%</b></div><div class="progress-track"><i id="coverageBar"></i></div><p>候选数量可以超过 10 条；导出时在每区内独立随机抽样。</p></div></aside>
+ </section>
+ <section class="episode-panel panel"><div class="panel-top"><div><span class="eyebrow">TRAJECTORY LIBRARY</span><h2>轨迹索引 <small id="filterCount"></small></h2></div><div class="filters"><input id="search" type="search" placeholder="搜索原始轨迹编号" aria-label="搜索轨迹"><select id="filter" aria-label="筛选轨迹"><option value="all">全部轨迹</option><option value="pending">未分类 / 待复核</option><option value="done">已确认分类</option><option value="excluded">暂不纳入</option></select></div></div><div id="episodeList" class="episode-list"></div><footer>保留原始轨迹编号以便核查。导出后会生成连续的新编号及来源映射清单。</footer></section>
+ <div class="page-footer">DATASET STUDIO <span>本地数据 · 完整轨迹 · 可复现抽样</span></div>
+</main>
+<dialog id="loadDialog"><form id="loadForm"><div class="dialog-heading"><div><span class="eyebrow">CONNECT DATA</span><h2>加载本地数据集</h2></div><button type="button" class="close" data-close="loadDialog">×</button></div><p>输入含 meta/info.json 的数据集目录，或扫描包含多个数据集的父目录。</p><label>本地目录<input id="loadPath" required placeholder="E:\lerobot_datasets"></label><p class="muted">支持标准 LeRobot v2.x / v3.x 的视频与嵌入图像数据。源目录只读。</p><div id="loadErrors" class="load-errors" hidden></div><div class="dialog-actions"><button type="button" class="secondary" data-close="loadDialog">取消</button><button class="primary" id="loadSubmit">加载与扫描</button></div></form></dialog>
+<dialog id="exportDialog"><div class="dialog-heading"><div><span class="eyebrow">BUILD YOUR DATASET</span><h2>生成空间均衡数据集</h2></div><button class="close" data-close="exportDialog">×</button></div><p>按当前九区标注独立随机抽样。每区最多 10 条，不足时全部保留。</p><div class="export-fields"><label>新数据集名称<input id="exportName" placeholder="circle_1hole_balanced_90"></label><label>保存父目录<input id="exportParent" placeholder="E:\lerobot_datasets"></label><label>随机种子<input id="seed" type="number" value="42"></label><button id="previewBtn" class="secondary">↻ 预览抽样结果</button></div><div id="exportPreview" class="export-preview">点击预览，检查各区选中的原始轨迹编号。</div><div class="export-note">所有相机、动作、状态和完整轨迹都会保留。无损复制所引用的原视频文件，因此磁盘占用不一定按轨迹数缩减；训练索引仅含抽中轨迹。不会覆盖已有目录。</div><div id="jobStatus" hidden><div class="progress-track"><i id="jobProgress"></i></div><p id="jobMessage"></p></div><div class="dialog-actions"><button class="secondary" data-close="exportDialog">关闭</button><button id="generateBtn" class="primary" disabled>一键生成到本地</button></div></dialog>
+<div id="toast" role="status"></div>
+<script src="/grid.js"></script><script src="/app.js"></script>
+</body></html>
